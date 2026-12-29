@@ -77,6 +77,16 @@ class TestGetRelated(AsyncTableTest):
         assert manager_2 is not None
         self.assertTrue(manager_2.id == self.manager_2.id)
 
+    async def test_all_falsy_values(self) -> None:
+        await Manager(id=0, name="").save()
+        band = Band(name="Test", manager=0)
+        await band.save()
+
+        manager = await band.get_related(Band.manager)
+        assert manager is not None
+        self.assertEqual(manager.id, 0)
+        self.assertEqual(manager.name, "")
+
     async def test_no_match(self):
         """
         If not related object exists, make sure ``None`` is returned.
